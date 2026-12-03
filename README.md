@@ -8,6 +8,16 @@ A lightweight, native **KDE Plasma 6** panel widget that tracks your **Google An
 
 > **Zero unofficial endpoints, zero token scraping.** All data comes directly from the official `agy -p "/usage" --output-format json` and `/credits` commands (0 tokens consumed, no conversations created).
 
+<p align="center">
+  <img src="docs/screenshots/panel.png" alt="Antigravity Quota compact panel view showing Gemini icon, 5h and 7d progress bars, and percentages" /><br/>
+  <sub>Compact panel view (progress bars + percentages mode; rings + percentages also available)</sub>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/popup.png" width="420" alt="Antigravity Quota expanded popup showing circular gauges, Gemini and Claude/GPT progress bars, and reset countdowns" /><br/>
+  <sub>Expanded popup view on KDE Plasma 6 (Breeze Dark)</sub>
+</p>
+
 ---
 
 ## Features
