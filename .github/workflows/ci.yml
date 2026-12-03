@@ -1,0 +1,76 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.12"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Syntax check Python and shell scripts
+        run: |
+          python3 -m py_compile plasmoid/io.github.gvkosinberg.agyquota/contents/scripts/agy-quota-collect.py
+          bash -n install.sh uninstall.sh scripts/package-plasmoid.sh
+
+      - name: Run collector unit tests
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Validate Plasma 6 metadata and KConfig XML
+        run: |
+          python3 - <<'PY'
+          import json
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+
+          root = Path("plasmoid/io.github.gvkosinberg.agyquota")
+          meta = json.loads((root / "metadata.json").read_text(encoding="utf-8"))
+          assert meta["KPackageStructure"] == "Plasma/Applet"
+          assert meta["KPlugin"]["Id"] == "io.github.gvkosinberg.agyquota"
+          assert meta["X-Plasma-API-Minimum-Version"] == "6.0"
+          assert (root / "contents" / meta["X-Plasma-MainScript"]).is_file()
+
+          ET.parse(root / "contents/config/main.xml")
+          print("metadata.json and main.xml valid")
+          PY
+
+      - name: Build and verify .plasmoid package
+        run: |
+          ./scripts/package-plasmoid.sh
+          python3 - <<'PY'
+          import zipfile
+          from pathlib import Path
+
+          archives = list(Path("dist").glob("plasma-antigravity-quota-v*.plasmoid"))
+          assert len(archives) == 1, f"Expected 1 .plasmoid archive, got {archives}"
+          with zipfile.ZipFile(archives[0]) as zf:
+              names = set(zf.namelist())
+          required = {
+              "metadata.json",
+              "contents/config/config.qml",
+              "contents/config/main.xml",
+              "contents/images/gemini-sparkle.svg",
+              "contents/scripts/agy-quota-collect.py",
+              "contents/ui/main.qml",
+              "contents/ui/CompactView.qml",
+              "contents/ui/FullView.qml",
+              "contents/ui/ConfigGeneral.qml",
+              "contents/ui/QuotaRing.qml",
+          }
+          missing = required - names
+          assert not missing, f"Missing files in .plasmoid archive: {missing}"
+          print(f"Verified {archives[0]} ({len(names)} files)")
+          PY

@@ -1,0 +1,49 @@
+name: Release Plasmoid
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Verify tag matches metadata.json version
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          tag = os.environ["GITHUB_REF_NAME"]
+          meta = json.loads(Path("plasmoid/io.github.gvkosinberg.agyquota/metadata.json").read_text(encoding="utf-8"))
+          expected = f"v{meta['KPlugin']['Version']}"
+          assert tag == expected, f"Git tag {tag!r} does not match metadata.json version {expected!r}"
+          print(f"Version verified: {tag}")
+          PY
+
+      - name: Run tests
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Package .plasmoid archive and SHA256 checksum
+        run: |
+          ./scripts/package-plasmoid.sh
+          (cd dist && sha256sum plasma-antigravity-quota-*.plasmoid > SHA256SUMS.txt)
+          ls -lh dist/
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" \
+            dist/plasma-antigravity-quota-*.plasmoid \
+            dist/SHA256SUMS.txt \
+            --title "Antigravity Quota ${GITHUB_REF_NAME}" \
+            --generate-notes

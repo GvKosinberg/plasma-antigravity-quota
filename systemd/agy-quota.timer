@@ -1,0 +1,12 @@
+[Unit]
+Description=Refresh Antigravity quota cache every 5 minutes
+
+[Timer]
+OnStartupSec=15s
+OnUnitActiveSec=5min
+RandomizedDelaySec=15s
+AccuracySec=15s
+Unit=agy-quota.service
+
+[Install]
+WantedBy=timers.target

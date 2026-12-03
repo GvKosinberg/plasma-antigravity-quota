@@ -1,0 +1,23 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Svyatoslav Antipin",
+                "Email": "kocuoneu@gmail.com"
+            }
+        ],
+        "BugReportUrl": "https://github.com/GvKosinberg/plasma-antigravity-quota/issues",
+        "Category": "System Information",
+        "Description": "Native KDE Plasma 6 panel widget tracking official Google Antigravity / Gemini model quota limits (5-hour and weekly pools) via agy CLI",
+        "EnabledByDefault": true,
+        "Icon": "utilities-system-monitor",
+        "Id": "io.github.gvkosinberg.agyquota",
+        "License": "MIT",
+        "Name": "Antigravity Quota",
+        "Version": "1.0.0",
+        "Website": "https://github.com/GvKosinberg/plasma-antigravity-quota"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0",
+    "X-Plasma-MainScript": "ui/main.qml"
+}
